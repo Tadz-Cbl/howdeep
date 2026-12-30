@@ -6,7 +6,7 @@ Every contribution goes through a pull request, checked by `npm test`. Small one
 
 This is what the project needs most. Follow [sources/README.md](sources/README.md): one file in `sources/`, one line in `sources/index.mjs`, one test on a few real lines. The licence must allow reuse: give the link that proves it in the pull request.
 
-Do not have the time to code it? [Open an issue](https://github.com/athaus45/howdeep/issues/new?template=station-network.yml) with the address of the data. That is already half of the work.
+Do not have the time to code it? [Open an issue](https://github.com/Tadz-Cbl/howdeep/issues/new?template=station-network.yml) with the address of the data. That is already half of the work.
 
 ## Add a language
 

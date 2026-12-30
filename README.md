@@ -2,7 +2,7 @@
 
 Snow on the ground, today's snowfall hour by hour and the next six days, for 4,200 ski resorts, 3,300 of them in Europe. A web page that installs on a phone like an app. No account, no ads, no tracking, no API key.
 
-**[Open it](https://athaus45.github.io/howdeep/)**, or go straight to a resort: [Val Thorens](https://athaus45.github.io/howdeep/#/val-thorens-fr), [Verbier](https://athaus45.github.io/howdeep/#/4-vallees-verbier-la-tzoumaz-nendaz-veysonnaz-thyon-ch), [Niseko](https://athaus45.github.io/howdeep/#/niseko-united-jp).
+**[Open it](https://tadz-cbl.github.io/howdeep/)**, or go straight to a resort: [Val Thorens](https://tadz-cbl.github.io/howdeep/#/val-thorens-fr), [Verbier](https://tadz-cbl.github.io/howdeep/#/4-vallees-verbier-la-tzoumaz-nendaz-veysonnaz-thyon-ch), [Niseko](https://tadz-cbl.github.io/howdeep/#/niseko-united-jp).
 
 ![Two phone screens: 78 cm measured at Val Thorens in light mode, 210 cm at La Grave in dark mode](docs/screens.png)
 
