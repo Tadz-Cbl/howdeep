@@ -63,13 +63,12 @@ Looked at on 30 December 2026.
 | Where | What stands in the way |
 |---|---|
 | Catalonia | [XEMA](https://analisi.transparenciacatalunya.cat/d/nzvn-apee), variable `38`, answers well, but its page sends to a [legal notice](https://www.meteo.cat/wpweb/avis-legal/) that asks to request a licence. Someone has to ask Meteocat |
-| Spain | AEMET needs a key |
+| Spain | AEMET needs a key. Eleven stations above 300 m come through the reports |
 | Andorra | Depths are on a web page only |
 | Piemonte | The open dataset stopped in June 2026 |
 | Veneto, Valle d'Aosta | No open snow data found so far |
-| Poland, Montenegro, North Macedonia | They send their depths to the other countries in BUFR, a binary format: [DWD passes them on](https://opendata.dwd.de/weather/weather_reports/synoptic/international/). Someone has to write a small reader |
+| Poland | Its reports give a depth for two summits only, Śnieżka and Kasprowy Wierch. IMGW's live API has none, and its daily files come a month late |
 | Slovakia | [SHMÚ](https://opendata.shmu.sk/) publishes its automatic gauges, but several are plainly wrong (114 cm in a mild plain, 75 cm on a summit where the observer says 124). The observers' reports are used, through DWD |
-| Hungary | Observers' depths are published once a month |
 | Romania | Open stations without snow. The snow layer is computed, not measured |
 | United Kingdom | The Met Office needs a key |
 | United States | SNOTEL (NRCS): its server did not answer from France, the licence is to be checked. Try from where you are |
