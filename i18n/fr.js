@@ -8,7 +8,7 @@ export default {
   noResort: 'Aucune station à ce nom.',
   saved: 'Mes stations',
   deepest: 'Le plus de neige mesuré en ce moment',
-  among: (count, countries) => `Sur ${count} stations de mesure publiques, ${countries}`,
+  among: (count, countries) => `Sur ${count} stations de mesure publiques dans ${countries} pays`,
   around: 'Autour de toi',
   back: 'Toutes les stations',
   save: 'Garder',

@@ -1,6 +1,6 @@
 import { languages } from './i18n/index.js'
 import { makeFormat, plain, search, stake } from './lib/format.js'
-import { altitudes, deepest, distanceKm, flatten, LEVELS, listed, nearby, speaksFor } from './lib/stations.js'
+import { altitudes, deepest, distanceKm, flatten, levelsOf, listed, nearby, speaksFor } from './lib/stations.js'
 import { forecast, nextSnow, RAINS, read, SNOWS } from './lib/weather.js'
 
 const REPOSITORY = 'https://github.com/athaus45/howdeep'
@@ -67,15 +67,17 @@ const loadResorts = once(async () => {
 const loadMeasurements = once(async () => (await fetch('data/measurements.json')).json())
 const measurements = () => loadMeasurements().catch(() => ({ sources: [] }))
 
-const levelOf = (r) => memory.levels[r.id] ?? 'middle'
+// The altitude to show: the one asked for, else the last one chosen, else the middle.
+const levelOf = (r, asked) => [asked, memory.levels[r.id]].find((l) => levelsOf(r).includes(l)) ?? 'middle'
+const forecastAt = (weather, r, level) => read(weather.answers[levelsOf(r).indexOf(level)])
 
-// The forecast at the three altitudes, from the network, else the last copy.
+// The forecast at each altitude, from the network, else the last copy.
 async function weatherOf(resort) {
   const known = memory.answers[resort.id]
   if (known && Date.now() - known.at < 20 * 60e3) return known
   try {
     const { lat, lon } = resort
-    const answers = await forecast(Object.values(altitudes(resort)).map((altitude) => ({ lat, lon, altitude })))
+    const answers = await forecast(levelsOf(resort).map((l) => ({ lat, lon, altitude: altitudes(resort)[l] })))
     memory.answers[resort.id] = { at: Date.now(), answers }
     remember()
     return memory.answers[resort.id]
@@ -95,7 +97,7 @@ async function resortPage(id, level, alive) {
   }
   document.title = `${resort.name}, ${t.onTheGround.toLowerCase()}`
   const at = altitudes(resort)
-  level = LEVELS.includes(level) ? level : levelOf(resort)
+  level = levelOf(resort, level)
   const isSaved = () => memory.saved.some((r) => r.id === id)
 
   paint(view, html`
@@ -114,10 +116,10 @@ async function resortPage(id, level, alive) {
       <div class="ground" id="ground" aria-hidden="true"><div class="column"><div class="stake" id="stake"></div></div><div class="snow"></div></div>
     </header>
     <div class="column">
-      <fieldset class="levels"><legend>${t.altitude}</legend>${LEVELS.map((l) => html`
+      ${levelsOf(resort).length > 1 && html`<fieldset class="levels"><legend>${t.altitude}</legend>${levelsOf(resort).map((l) => html`
         <label><input type="radio" name="level" value="${l}" ${l === level && 'checked'}>
         <span><b>${t[l]}</b> ${f.altitude(at[l])}</span></label>`)}
-      </fieldset>
+      </fieldset>`}
       <div id="weather"></div>
       <div id="measured"></div>
     </div>`)
@@ -134,17 +136,17 @@ async function resortPage(id, level, alive) {
   let weather = null, around = null
   const draw = () => {
     if (!alive()) return
-    const now = weather && read(weather.answers[LEVELS.indexOf(level)])
+    const now = weather && forecastAt(weather, resort, level)
     drawDepth(around && speaksFor(around, at[level]), now, around !== null && weather !== null)
     if (now && now.days.length) paint(part('weather'), forecastBlocks(now, weather))
   }
-  view.querySelector('.levels').onchange = ({ target }) => {
+  view.querySelector('.levels')?.addEventListener('change', ({ target }) => {
     level = target.value
     memory.levels[id] = level
     remember()
     history.replaceState(null, '', `#/${id}/${level}`)
     draw()
-  }
+  })
 
   const loadWeather = () => weatherOf(resort).then((w) => { weather = w; draw() }, () => {
     if (!alive()) return
@@ -291,7 +293,7 @@ async function listPage(alive) {
       <ul class="resorts">${rows.map((row) => html`<li><a href="#/${row.r.id}"><span>${row.r.name}<small>${coming(row)}</small></span>${right(row)}</a></li>`)}</ul>`)
     drawMine()
     for (const row of rows) weatherOf(row.r).then((weather) => {
-      const now = read(weather.answers[LEVELS.indexOf(levelOf(row.r))])
+      const now = forecastAt(weather, row.r, levelOf(row.r))
       const [today] = now.days
       Object.assign(row, { old: weather.old, cm: now.depth, days: now.days.length - 1,
         next: today?.snow >= SNOWS ? { ...today, isToday: true } : nextSnow(now.days) })
@@ -302,7 +304,7 @@ async function listPage(alive) {
   const resorts = await loadResorts().catch(() => []) // the saved ones above do not need the list
   const record = deepest(resorts, all)
   if (alive() && record.length) paint(document.getElementById('record'), html`<h2>${t.deepest}</h2>
-    <p class="quiet">${t.among(f.count(all.length), f.list(sources.map((s) => f.country(s.country))))}</p>
+    <p class="quiet">${t.among(f.count(all.length), new Set(all.map((s) => s.country ?? s.source.country)).size)}</p>
     <ul class="resorts">${record.map(({ resort, station, level }) => html`<li><a href="#/${resort.id}/${level}"><span>${resort.name}<small>${station.name}, ${f.altitude(station.elevation)}</small></span>${depth(station.depth, f.day(station.at))}</a></li>`)}</ul>`)
 }
 
@@ -322,7 +324,7 @@ async function footer() {
       <span role="group" aria-label="${t.units}">${[['metric', 'cm, °C'], ['imperial', 'in, °F']].map(([key, name]) => html`<button class="plain" data-units="${key}" aria-pressed="${key === units}">${name}</button>`)}</span>
     </p>
     <p>${t.notAvalanche}</p>
-    <p>${t.dataFrom}: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>${sources.map((s) => html`, <a href="${s.url}">${s.name}</a>`)}, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <a href="https://openskimap.org/">OpenSkiMap</a></p>
+    <p>${t.dataFrom}: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>${sources.map((s) => html`, <a href="${s.url}">${s.name}</a>`)}, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <a href="https://openskidata.org/">OpenSkiData</a>, <a href="https://skimap.org/">Skimap.org</a>, <a href="https://whosonfirst.org/">Who’s On First</a>, <a href="https://mapterhorn.com/">© Mapterhorn</a></p>
     <p><a href="${REPOSITORY}">${t.source}</a></p>
   </div>`)
   const install = document.getElementById('install')

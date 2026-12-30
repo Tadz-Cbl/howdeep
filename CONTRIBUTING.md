@@ -22,7 +22,7 @@ People search "Flaine", the map says "Le Grand Massif". Some resorts straddle a 
 
 ## A resort is wrong or missing
 
-The list comes from OpenStreetMap, through [OpenSkiMap](https://openskimap.org/). Correct it [there](https://www.openstreetmap.org/): everyone benefits, and this site gets it within two weeks. A resort is listed when it has a name, two lifts, two runs and 100 m of height difference.
+The list comes from OpenStreetMap, through [OpenSkiMap](https://openskimap.org/). Correct it [there](https://www.openstreetmap.org/): everyone benefits, and this site gets it within two weeks. In Europe, a resort is listed as soon as the map gives it a name and one lift or one run. Elsewhere it takes two lifts, two runs and 100 m of height difference.
 
 ## Change the app
 

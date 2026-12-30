@@ -8,7 +8,7 @@ export default {
   noResort: 'No resort with this name.',
   saved: 'My resorts',
   deepest: 'Deepest measured now',
-  among: (count, countries) => `Out of ${count} public stations in ${countries}`,
+  among: (count, countries) => `Out of ${count} public stations in ${countries} countries`,
   around: 'Around you',
   back: 'All resorts',
   save: 'Save',

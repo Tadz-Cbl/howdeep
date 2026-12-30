@@ -11,11 +11,11 @@ const response = await fetch(SOURCE, { signal: AbortSignal.timeout(60_000) })
 if (!response.ok) throw new Error(`${SOURCE} answered ${response.status}`)
 const corrections = JSON.parse(await readFile(new URL('../data/corrections.json', import.meta.url)))
 const resorts = toResorts((await response.json()).features, corrections)
-if (resorts.length < 1500) throw new Error(`Only ${resorts.length} resorts: something changed upstream, nothing written`)
+if (resorts.length < 3000) throw new Error(`Only ${resorts.length} resorts: something changed upstream, nothing written`)
 
 const head = {
   license: 'ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/',
-  attribution: '© OpenStreetMap contributors, via OpenSkiMap.org',
+  attribution: 'Data from OpenSkiData / OpenSkiMap.org, © OpenStreetMap contributors (ODbL), Skimap.org, Who\'s On First, © Mapterhorn',
   fields: ['id', 'name', 'otherNames', 'country', 'region', 'lat', 'lon', 'base', 'top', 'towns'],
 }
 const lines = resorts.map((r) => JSON.stringify(r)).join(',\n')
