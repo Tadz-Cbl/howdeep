@@ -1,0 +1,11 @@
+name: Something is wrong
+description: A wrong number, a page that breaks
+body:
+  - type: input
+    attributes: { label: Address of the page, placeholder: 'https://athaus45.github.io/howdeep/#/…' }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What you see, and what you expected }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Phone or browser }

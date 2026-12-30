@@ -1,0 +1,14 @@
+name: Snow stations of a country
+description: You know a public network that measures snow depth
+labels: [stations]
+body:
+  - type: input
+    attributes: { label: Country or region }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Address of the data, description: An API or a file. No web page to scrape. }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Address of its licence }
+  - type: textarea
+    attributes: { label: Anything else, description: 'Key needed, how often it is updated, a few sample lines…' }

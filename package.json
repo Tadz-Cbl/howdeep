@@ -1,0 +1,16 @@
+{
+  "name": "howdeep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "How deep is the snow? Measured snow depth and snow forecast for 2,300 ski resorts.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "measure": "node scripts/build-measurements.mjs",
+    "resorts": "node scripts/build-resorts.mjs",
+    "site": "node scripts/build-site.mjs"
+  }
+}
