@@ -107,6 +107,7 @@ li:last-child { border-bottom: 0 !important; }
 .resorts { margin-top: 4px; }
 .resorts li { border-bottom: 1px solid var(--line); }
 .resorts a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 8px 0; text-decoration: none; }
+.resorts a > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .resorts a > :last-child:not(:first-child) { white-space: nowrap; }
 .resorts b { font-size: 20px; }
 
