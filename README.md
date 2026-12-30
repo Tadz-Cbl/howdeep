@@ -12,9 +12,21 @@ Most snow apps show either what the resort announces or what a weather model com
 
 | Where | Measured by | Stations | Delay |
 |---|---|---|---|
-| France | Météo-France | about 320 | 1 to 2 days |
-| Switzerland | SLF | about 210 | a few hours |
-| Everywhere else | nobody yet | [four networks are ready to add](sources/README.md#networks-waiting-for-someone) | |
+| France | Météo-France | 320 | 1 to 2 days |
+| Switzerland | SLF | 210 | hours |
+| Austria | GeoSphere Austria, Land Tirol | 280 | hours to 1 day |
+| Germany | Deutscher Wetterdienst, above 500 m | 370 | 1 day |
+| Italy | Alto Adige, Trentino, Lombardia, Friuli Venezia Giulia | 150 | hours |
+| Slovenia | ARSO | 65 | minutes |
+| Czechia, Slovakia, Croatia | ČHMÚ, SHMÚ, DHMZ | 100 | hours |
+| Norway | MET Norway | 315 | hours |
+| Sweden | SMHI | 310 | hours |
+| Finland | FMI | 105 | hours |
+| Iceland, Denmark | Veðurstofa Íslands, DMI | 115 | hours to 1 day |
+| Estonia, Latvia, Lithuania | Keskkonnaagentuur, LVĢMC, LHMT | 80 | hours to 1 day |
+| Everywhere else | nobody yet | [some networks are waiting for someone](sources/README.md#networks-waiting-for-someone) | |
+
+A gauge that stays near zero while everything around it is deep in snow is left out: it stands on a windswept ridge, or it is broken.
 
 The forecast comes from [Open-Meteo](https://open-meteo.com/), at the base, the middle and the top of each resort: that altitude decides what falls as snow and what falls as rain.
 
@@ -52,4 +64,4 @@ A depth says nothing about the stability of the snow. Read the official avalanch
 - Code: [MIT](LICENSE).
 - `data/resorts.json`, `data/corrections.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), from [OpenSkiData](https://openskidata.org/) and OpenSkiMap.org, © OpenStreetMap contributors, [Skimap.org](https://skimap.org/), [Who's On First](https://whosonfirst.org/), © [Mapterhorn](https://mapterhorn.com/). Village names from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
 - Forecast: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Its free service is for non-commercial use: a commercial copy of this site needs their paid plan.
-- Measurements: [Météo-France](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes), Licence Ouverte 2.0. [SLF](https://www.slf.ch/en/services-and-products/slf-data-service/), CC BY 4.0.
+- Measurements: each network keeps its own licence, named in its file in [`sources/`](sources/) and in `measurements.json`. Most are CC BY 4.0 or CC0. Lithuania's is CC BY-SA 4.0, Météo-France's is Licence Ouverte 2.0. Altitudes or positions missing from a network come from [Kartverket](https://www.kartverket.no/en/api-and-data/terms-of-use) (CC BY 4.0), the region Friuli Venezia Giulia (IODL 2.0) and [WMO OSCAR](https://oscar.wmo.int/surface/).
