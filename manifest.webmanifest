@@ -1,7 +1,7 @@
 {
   "name": "How deep is the snow?",
   "short_name": "How deep",
-  "description": "Measured snow depth and snow forecast for 2,300 ski resorts.",
+  "description": "Measured snow depth and snow forecast for 4,200 ski resorts, 3,300 of them in Europe.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -2,7 +2,7 @@
   "name": "howdeep",
   "version": "0.1.0",
   "private": true,
-  "description": "How deep is the snow? Measured snow depth and snow forecast for 2,300 ski resorts.",
+  "description": "How deep is the snow? Measured snow depth and snow forecast for 4,200 ski resorts, 3,300 of them in Europe.",
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=22" },

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import sources from '../sources/index.mjs'
 import { parse as france } from '../sources/france.mjs'
 import { parse as switzerland } from '../sources/switzerland.mjs'
-import { clean } from '../lib/clean-measurements.mjs'
+import { clean, together, withLastKnown } from '../lib/clean-measurements.mjs'
 
 test('every source says what it is and under which licence', () => {
   assert.equal(new Set(sources.map((s) => s.id)).size, sources.length)
@@ -51,4 +51,27 @@ test('impossible values are refused, with the reason', () => {
     { ...ok, elevation: undefined }, { ...ok, at: '2026-12-10' }, { ...ok, at: '2027-02-01' }, { ...ok, at: 'soon' }], now)
   assert.deepEqual(good.map((s) => s.depth), [50, 0])
   assert.equal(refused.length, 7)
+})
+
+test('networks together: a place once, the wide network where nobody else is, no sensor against all its neighbours', () => {
+  const s = (name, lat, elevation, depth = 80, at = '2026-12-30') => ({ name, lat, lon: 10, elevation, depth, at })
+  const names = ({ results }) => results.map((r) => r.stations.map((x) => x.name))
+  assert.deepEqual(names(together([
+    { id: 'national', stations: [s('A', 47, 1500)] },
+    { id: 'wide', stations: [s('A again', 47.01, 1510), s('higher', 47.01, 1700), s('elsewhere', 47.2, 1500)] },
+  ], new Set(['wide']))), [['A'], ['higher', 'elsewhere']])
+  assert.deepEqual(names(together([
+    { id: 'one', stations: [s('yesterday', 47, 1500, 80, '2026-12-29')] },
+    { id: 'two', stations: [s('today', 47.001, 1505)] },
+  ])), [[], ['today']])
+  const around = [1, 2, 3, 4].map((i) => s(`n${i}`, 47 + i / 50, 1500 + i * 20))
+  assert.deepEqual(together([{ id: 'x', stations: [...around, s('ridge', 47, 1500, 2)] }]).odd, ['ridge, 1500 m: 2 cm, 80 around'])
+  assert.deepEqual(together([{ id: 'x', stations: [...around, s('thin', 47, 1500, 20)] }]).odd, [], 'less snow is not wrong')
+})
+
+test('a station the network skipped keeps its last value for four days', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z')
+  const s = (name, at) => ({ name, elevation: 1500, depth: 40, at })
+  const kept = withLastKnown([s('here', '2026-12-30')], [s('here', '2026-12-29'), s('skipped', '2026-12-29'), s('gone', '2026-12-20')], now)
+  assert.deepEqual(kept.map((x) => `${x.name} ${x.at}`), ['here 2026-12-30', 'skipped 2026-12-29'])
 })

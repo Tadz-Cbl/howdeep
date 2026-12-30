@@ -58,6 +58,7 @@ button { font: inherit; color: inherit; background: var(--field); border: 0; bor
 .hero h1, .hero .column > p { max-width: calc(100% - 76px); }
 .hero h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hero h1.long { font-size: 20px; }
+.hero h1.longest { font-size: 17px; -webkit-line-clamp: 4; }
 .place { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hero .label { margin-top: 26px; font-weight: 600; }
 .depth { font-size: 112px; line-height: 1; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; min-height: 112px; margin-left: -5px; }
