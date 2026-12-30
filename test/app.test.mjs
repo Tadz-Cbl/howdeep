@@ -138,8 +138,8 @@ test('a resort is found by its village and by the other spellings', () => {
 })
 
 test('on a border, the country is the one of most villages, or the corrected one', () => {
-  const feature = (name, codes, id = 'way/12') => ({
-    geometry: { type: 'Point', coordinates: [6, 46] },
+  const feature = (name, codes, id = 'way/12', lat = 46) => ({
+    geometry: { type: 'Point', coordinates: [6, lat] },
     properties: {
       id: name, name, status: 'operating', activities: ['downhill'], sources: [{ type: 'skimap.org', id: '9' }, { type: 'openstreetmap', id }],
       places: codes.map((c) => ({ iso3166_1Alpha2: c, localized: { en: { region: `region ${c}`, locality: null } } })),
@@ -148,8 +148,9 @@ test('on a border, the country is the one of most villages, or the corrected one
   })
   const rows = toResorts([feature('Avoriaz', ['CH', 'FR', 'FR']), feature('Torgon', ['FR', 'CH'])], { countries: { torgon: 'CH' } })
   assert.deepEqual(rows.map((r) => [r[0], r[3], r[4]]), [['avoriaz-fr', 'FR', 'region FR'], ['torgon-ch', 'CH', 'region CH']])
-  const twins = toResorts([feature('Les Rousses', ['FR'], 'way/12'), feature('Les Rousses', ['FR'], 'relation/7')])
+  const twins = toResorts([feature('Les Rousses', ['FR'], 'way/12'), feature('Les Rousses', ['FR'], 'relation/7', 47)])
   assert.deepEqual(twins.map((r) => r[0]), ['les-rousses-fr-r7', 'les-rousses-fr-w12'], 'two of a name keep their own number')
+  assert.equal(toResorts([feature('Buscat', ['RO']), feature('Buscat', ['RO'], 'way/13', 46.02)]).length, 1, 'one resort drawn twice')
 })
 
 test('Europe lists the smallest hill, the rest of the world the resorts people travel to', () => {
