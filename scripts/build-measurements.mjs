@@ -36,6 +36,14 @@ const tools = {
     if (failed > items.length / 4) throw new Error(`${failed} requests out of ${items.length} failed`)
     return found.filter((r) => r != null)
   },
+  // The height of the ground, for a network that does not give the altitude of its stations.
+  // Copernicus terrain model (90 m), served by Open-Meteo, a hundred places at a time.
+  async elevations(places) {
+    const batches = Array.from({ length: Math.ceil(places.length / 100) }, (_, i) => places.slice(i * 100, i * 100 + 100))
+    const all = await Promise.all(batches.map((b) => tools.json(
+      `https://api.open-meteo.com/v1/elevation?latitude=${b.map((p) => p.lat)}&longitude=${b.map((p) => p.lon)}`)))
+    return all.flatMap((a) => a.elevation)
+  },
   daysAgo: (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10),
 }
 

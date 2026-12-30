@@ -16,8 +16,6 @@ const XML = `
   NaN
 </gml:doubleOrNilReasonTupleList>`
 
-test('Finland: the last reading, -1 is bare ground, altitude from the WMO register', () => {
-  const register = [{ name: 'NO POSITION' }, { latitude: 59.77909359, longitude: 21.37478754, elevation: 6 }]
-  assert.deepEqual(parse(XML, register), [{ name: 'Parainen Utö', lat: 59.77909, lon: 21.37479, elevation: 6, depth: 0, fresh: null, at: '2026-12-30T00:00:00.000Z' }])
-  assert.deepEqual(parse(XML, []), [])
+test('Finland: the last reading, -1 is bare ground', () => {
+  assert.deepEqual(parse(XML), [{ name: 'Parainen Utö', lat: 59.77909, lon: 21.37479, depth: 0, fresh: null, at: '2026-12-30T00:00:00.000Z' }])
 })

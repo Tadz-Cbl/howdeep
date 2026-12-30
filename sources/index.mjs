@@ -1,6 +1,5 @@
 import austriaGeosphere from './austria-geosphere.mjs'
 import austriaTirol from './austria-tirol.mjs'
-import croatia from './croatia.mjs'
 import czechia from './czechia.mjs'
 import denmark from './denmark.mjs'
 import estonia from './estonia.mjs'
@@ -23,7 +22,6 @@ import switzerland from './switzerland.mjs'
 export default [
   austriaGeosphere,
   austriaTirol,
-  croatia,
   czechia,
   denmark,
   estonia,

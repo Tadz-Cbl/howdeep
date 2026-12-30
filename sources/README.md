@@ -38,7 +38,8 @@ Rules:
   in `test/source-<id>.test.mjs`.
 
 The helpers are in `scripts/build-measurements.mjs`: `json`, `text`, `bytes`, `gunzip`,
-`many(items, read)` for a network with one file per station, and `daysAgo(n)`.
+`many(items, read)` for a network with one file per station, `elevations(places)` for one that
+gives no altitude, and `daysAgo(n)`. Positions need an open licence too: WMO's OSCAR register has none.
 
 Run `npm run measure -- <id>`: it says how many stations your source gave, how long it took,
 and what was refused.

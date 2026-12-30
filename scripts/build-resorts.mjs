@@ -18,10 +18,10 @@ async function get(url) {
 const [map, archive] = await Promise.all([get(SOURCE).then((r) => r.json()), get(VILLAGES).then((r) => r.arrayBuffer())])
 const villages = unzip(archive).toString('utf8').split('\n').map((line) => line.split('\t'))
   .filter((c) => c[6] === 'P' && !['PPLX', 'PPLH', 'PPLQ', 'PPLW'].includes(c[7]))
-  .map((c) => ({ name: c[1], lat: +c[4], lon: +c[5] }))
+  .map((c) => ({ name: c[1], lat: +c[4], lon: +c[5], country: c[8] }))
 if (villages.length < 100_000) throw new Error(`Only ${villages.length} villages: something changed upstream, nothing written`)
 const corrections = JSON.parse(await readFile(new URL('../data/corrections.json', import.meta.url)))
-const resorts = toResorts(map.features, corrections, villages)
+const resorts = toResorts(map.features, corrections, villages, console.warn)
 if (resorts.length < 3000) throw new Error(`Only ${resorts.length} resorts: something changed upstream, nothing written`)
 
 const head = {

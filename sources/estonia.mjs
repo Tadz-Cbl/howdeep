@@ -24,9 +24,9 @@ export default {
   id: 'estonia',
   country: 'EE',
   name: 'Keskkonnaagentuur',
-  url: 'https://keskkonnaportaal.ee/et/avaandmed',
+  url: 'https://keskkonnaportaal.ee/et/avaandmed/kliimaandmestik',
   license: 'CC BY 4.0',
-  licenseUrl: 'https://keskkonnaportaal.ee/et/avaandmed',
+  licenseUrl: 'https://keskkonnaportaal.ee/et/avaandmed/kliimaandmestik',
   async read({ json }) {
     return parse(...await Promise.all([
       json(`${API}/f_kliima_jaam_vaatlus?element_kood=eq.DSND`),
