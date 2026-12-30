@@ -27,7 +27,7 @@ jobs:
       - run: npm test
       - run: npm run measure
         env:
-          PUBLISHED_MEASUREMENTS: https://athaus45.github.io/howdeep/data/measurements.json
+          PUBLISHED_MEASUREMENTS: https://tadz-cbl.github.io/howdeep/data/measurements.json
       - run: npm run site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
