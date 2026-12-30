@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import sources from '../sources/index.mjs'
 import { parse as france } from '../sources/france.mjs'
 import { parse as switzerland } from '../sources/switzerland.mjs'
-import { clean, together } from '../lib/clean-measurements.mjs'
+import { clean, together, withLastKnown } from '../lib/clean-measurements.mjs'
 
 test('every source says what it is and under which licence', () => {
   assert.equal(new Set(sources.map((s) => s.id)).size, sources.length)
@@ -67,4 +67,11 @@ test('networks together: a place once, the wide network where nobody else is, no
   const around = [1, 2, 3, 4].map((i) => s(`n${i}`, 47 + i / 50, 1500 + i * 20))
   assert.deepEqual(together([{ id: 'x', stations: [...around, s('ridge', 47, 1500, 2)] }]).odd, ['ridge, 1500 m: 2 cm, 80 around'])
   assert.deepEqual(together([{ id: 'x', stations: [...around, s('thin', 47, 1500, 20)] }]).odd, [], 'less snow is not wrong')
+})
+
+test('a station the network skipped keeps its last value for four days', () => {
+  const now = Date.parse('2026-12-30T12:00:00Z')
+  const s = (name, at) => ({ name, elevation: 1500, depth: 40, at })
+  const kept = withLastKnown([s('here', '2026-12-30')], [s('here', '2026-12-29'), s('skipped', '2026-12-29'), s('gone', '2026-12-20')], now)
+  assert.deepEqual(kept.map((x) => `${x.name} ${x.at}`), ['here 2026-12-30', 'skipped 2026-12-29'])
 })

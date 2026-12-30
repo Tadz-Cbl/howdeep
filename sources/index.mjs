@@ -4,6 +4,7 @@ import croatia from './croatia.mjs'
 import czechia from './czechia.mjs'
 import denmark from './denmark.mjs'
 import estonia from './estonia.mjs'
+import europe from './europe.mjs'
 import finland from './finland.mjs'
 import france from './france.mjs'
 import germany from './germany.mjs'
@@ -15,7 +16,6 @@ import italyTrentino from './italy-trentino.mjs'
 import latvia from './latvia.mjs'
 import lithuania from './lithuania.mjs'
 import norway from './norway.mjs'
-import slovakia from './slovakia.mjs'
 import slovenia from './slovenia.mjs'
 import sweden from './sweden.mjs'
 import switzerland from './switzerland.mjs'
@@ -27,6 +27,7 @@ export default [
   czechia,
   denmark,
   estonia,
+  europe,
   finland,
   france,
   germany,
@@ -38,7 +39,6 @@ export default [
   latvia,
   lithuania,
   norway,
-  slovakia,
   slovenia,
   sweden,
   switzerland,
