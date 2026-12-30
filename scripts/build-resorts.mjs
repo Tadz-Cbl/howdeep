@@ -4,7 +4,7 @@
 // OpenSkiMap within a day or so, and this file at the next rebuild.
 import { readFile, writeFile } from 'node:fs/promises'
 import { toResorts } from '../lib/resorts-from-openskimap.mjs'
-import { unzipFirst } from '../lib/unzip.mjs'
+import { unzip } from '../lib/unzip.mjs'
 
 const SOURCE = 'https://tiles.openskimap.org/geojson/ski_areas.geojson'
 
@@ -16,7 +16,7 @@ async function get(url) {
   return response
 }
 const [map, archive] = await Promise.all([get(SOURCE).then((r) => r.json()), get(VILLAGES).then((r) => r.arrayBuffer())])
-const villages = unzipFirst(archive).split('\n').map((line) => line.split('\t'))
+const villages = unzip(archive).toString('utf8').split('\n').map((line) => line.split('\t'))
   .filter((c) => c[6] === 'P' && !['PPLX', 'PPLH', 'PPLQ', 'PPLW'].includes(c[7]))
   .map((c) => ({ name: c[1], lat: +c[4], lon: +c[5] }))
 if (villages.length < 100_000) throw new Error(`Only ${villages.length} villages: something changed upstream, nothing written`)
