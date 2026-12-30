@@ -110,6 +110,9 @@ li:last-child { border-bottom: 0 !important; }
 .resorts a > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .resorts a > :last-child:not(:first-child) { white-space: nowrap; }
 .resorts b { font-size: 20px; }
+.end { text-align: right; }
+.days small { display: block; }
+.days li > span:nth-child(3) { line-height: 1.25; }
 
 footer { margin-top: 44px; padding-bottom: max(28px, env(safe-area-inset-bottom)); font-size: 14px; color: var(--quiet); }
 footer p { margin-top: 10px; }

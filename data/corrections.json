@@ -1,0 +1,23 @@
+{
+  "countries": {
+    "balderschwang-hochschelpen-riedberger-horn": "DE",
+    "claviere": "IT",
+    "hochficht-bohmerwald": "AT",
+    "hochlitten-riefensberg": "AT",
+    "kaunertaler-gletscher": "AT",
+    "les-rousses": "FR",
+    "nassfeld": "AT",
+    "riksgransen": "SE",
+    "skigebiet-fellhorn-kanzelwand": "DE",
+    "skigebiet-ifen": "AT",
+    "soszow": "PL",
+    "torgon": "CH",
+    "zinkenlifte-durrnberg-hallein": "AT"
+  },
+  "alsoKnownAs": {
+    "ax-3-domaines-fr": "Bonascre",
+    "grand-tourmalet-fr": "La Mongie, Barèges",
+    "le-grand-massif-fr": "Flaine, Les Carroz, Samoëns",
+    "les-deux-alpes-fr": "Les 2 Alpes"
+  }
+}

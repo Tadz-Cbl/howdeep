@@ -16,13 +16,13 @@ Do not have the time to code it? [Open an issue](https://github.com/athaus45/how
 
 Say things as a skier would, and keep them short: the page must fit a phone 320 pixels wide.
 
-## A resort is hard to find
+## A resort is hard to find, or in the wrong country
 
-People search "Flaine", the map says "Le Grand Massif". Add the name that people use to `data/aliases.json`, then run `npm run resorts`.
+People search "Flaine", the map says "Le Grand Massif". Some resorts straddle a border. Correct both in `data/corrections.json`, then run `npm run resorts`.
 
 ## A resort is wrong or missing
 
-The list comes from OpenStreetMap, through [OpenSkiMap](https://openskimap.org/). Correct it [there](https://www.openstreetmap.org/): everyone benefits, and this site gets it at the next `npm run resorts`. A resort is listed when it has a name, two lifts, two runs and 100 m of height difference.
+The list comes from OpenStreetMap, through [OpenSkiMap](https://openskimap.org/). Correct it [there](https://www.openstreetmap.org/): everyone benefits, and this site gets it within two weeks. A resort is listed when it has a name, two lifts, two runs and 100 m of height difference.
 
 ## Change the app
 

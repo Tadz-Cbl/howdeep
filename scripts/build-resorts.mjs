@@ -1,5 +1,5 @@
-// Rebuilds data/resorts.json from OpenSkiMap. Run by hand, once or twice a season:
-//   npm run resorts
+// Rebuilds data/resorts.json from OpenSkiMap:  npm run resorts
+// GitHub Actions runs it twice a month.
 // A wrong name or altitude is best corrected in OpenStreetMap itself: it reaches
 // OpenSkiMap within a day or so, and this file at the next rebuild.
 import { readFile, writeFile } from 'node:fs/promises'
@@ -9,8 +9,8 @@ const SOURCE = 'https://tiles.openskimap.org/geojson/ski_areas.geojson'
 
 const response = await fetch(SOURCE, { signal: AbortSignal.timeout(60_000) })
 if (!response.ok) throw new Error(`${SOURCE} answered ${response.status}`)
-const aliases = JSON.parse(await readFile(new URL('../data/aliases.json', import.meta.url)))
-const resorts = toResorts((await response.json()).features, aliases)
+const corrections = JSON.parse(await readFile(new URL('../data/corrections.json', import.meta.url)))
+const resorts = toResorts((await response.json()).features, corrections)
 if (resorts.length < 1500) throw new Error(`Only ${resorts.length} resorts: something changed upstream, nothing written`)
 
 const head = {

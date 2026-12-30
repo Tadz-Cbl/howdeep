@@ -14,9 +14,11 @@ Most snow apps show either what the resort announces or what a weather model com
 |---|---|---|---|
 | France | Météo-France | about 320 | 1 to 2 days |
 | Switzerland | SLF | about 210 | a few hours |
-| Everywhere else | nobody yet | [add your country](sources/README.md) | |
+| Everywhere else | nobody yet | [four networks are ready to add](sources/README.md#networks-waiting-for-someone) | |
 
 The forecast comes from [Open-Meteo](https://open-meteo.com/), at the base, the middle and the top of each resort: that altitude decides what falls as snow and what falls as rain.
+
+The rain is what remains of the precipitation once the snow is taken out, showers included.
 
 ## Install it on a phone
 
@@ -27,7 +29,7 @@ It keeps the last forecast of the resorts you opened, for when there is no signa
 
 ## Help
 
-The most useful thing is **your country's snow stations**: one file of about 40 lines. Next come languages: one file of texts. [CONTRIBUTING.md](CONTRIBUTING.md) explains both, and the [open tasks](https://github.com/athaus45/howdeep/issues) are a good place to start.
+The most useful thing is **your country's snow stations**: one file of about 40 lines. Next come languages: one file of texts. [CONTRIBUTING.md](CONTRIBUTING.md) explains both, and [this list](sources/README.md#networks-waiting-for-someone) says where to start.
 
 ## Run it
 
@@ -39,7 +41,7 @@ npm start         # http://localhost:4170
 npm test
 ```
 
-Plain HTML, CSS and JavaScript, no framework, no build. GitHub Actions reads the stations every three hours and publishes the site.
+Plain HTML, CSS and JavaScript, no framework, no build. GitHub Actions reads the stations every three hours and publishes the site, and rebuilds the list of resorts twice a month.
 
 ## Not an avalanche bulletin
 
@@ -48,6 +50,6 @@ A depth says nothing about the stability of the snow. Read the official avalanch
 ## Licences
 
 - Code: [MIT](LICENSE).
-- `data/resorts.json`, `data/aliases.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors, via [OpenSkiMap](https://openskimap.org/).
+- `data/resorts.json`, `data/corrections.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), © OpenStreetMap contributors, via [OpenSkiMap](https://openskimap.org/).
 - Forecast: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Its free service is for non-commercial use: a commercial copy of this site needs their paid plan.
 - Measurements: [Météo-France](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes), Licence Ouverte 2.0. [SLF](https://www.slf.ch/en/services-and-products/slf-data-service/), CC BY 4.0.

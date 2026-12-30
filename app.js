@@ -1,15 +1,15 @@
 import { languages } from './i18n/index.js'
 import { makeFormat, plain, search, stake } from './lib/format.js'
-import { deepest, distanceKm, flatten, nearby, speaksFor } from './lib/stations.js'
-import { forecast, nextSnow, read } from './lib/weather.js'
+import { altitudes, deepest, distanceKm, flatten, LEVELS, listed, nearby, speaksFor } from './lib/stations.js'
+import { forecast, nextSnow, RAINS, read, SNOWS } from './lib/weather.js'
 
 const REPOSITORY = 'https://github.com/athaus45/howdeep'
-const LEVELS = ['base', 'middle', 'top']
 const view = document.getElementById('view')
 const foot = document.getElementById('foot')
 
 // ---------- What the browser remembers. Nothing leaves the device.
-const memory = { saved: [], levels: {}, answers: {}, ...JSON.parse(localStorage.getItem('howdeep') ?? '{}') }
+const memory = { saved: [], levels: {}, answers: {} }
+try { Object.assign(memory, JSON.parse(localStorage.getItem('howdeep') ?? '{}')) } catch { /* blocked or damaged: start afresh */ }
 function remember() {
   const recent = Object.entries(memory.answers).sort((a, b) => b[1].at - a[1].at).slice(0, 12)
   memory.answers = Object.fromEntries(recent)
@@ -67,7 +67,6 @@ const loadResorts = once(async () => {
 const loadMeasurements = once(async () => (await fetch('data/measurements.json')).json())
 const measurements = () => loadMeasurements().catch(() => ({ sources: [] }))
 
-const altitudes = (r) => ({ base: r.base, middle: Math.round((r.base + r.top) / 100) * 50, top: r.top })
 const levelOf = (r) => memory.levels[r.id] ?? 'middle'
 
 // The forecast at the three altitudes, from the network, else the last copy.
@@ -87,7 +86,7 @@ async function weatherOf(resort) {
 }
 
 // ---------- One resort
-async function resortPage(id, alive) {
+async function resortPage(id, level, alive) {
   const resort = memory.saved.find((r) => r.id === id) ?? (await loadResorts()).find((r) => r.id === id)
   if (!alive()) return
   if (!resort) {
@@ -96,6 +95,7 @@ async function resortPage(id, alive) {
   }
   document.title = `${resort.name}, ${t.onTheGround.toLowerCase()}`
   const at = altitudes(resort)
+  level = LEVELS.includes(level) ? level : levelOf(resort)
   const isSaved = () => memory.saved.some((r) => r.id === id)
 
   paint(view, html`
@@ -114,9 +114,9 @@ async function resortPage(id, alive) {
       <div class="ground" id="ground" aria-hidden="true"><div class="column"><div class="stake" id="stake"></div></div><div class="snow"></div></div>
     </header>
     <div class="column">
-      <fieldset class="levels"><legend>${t.altitude}</legend>${LEVELS.map((level) => html`
-        <label><input type="radio" name="level" value="${level}" ${level === levelOf(resort) && 'checked'}>
-        <span><b>${t[level]}</b> ${f.altitude(at[level])}</span></label>`)}
+      <fieldset class="levels"><legend>${t.altitude}</legend>${LEVELS.map((l) => html`
+        <label><input type="radio" name="level" value="${l}" ${l === level && 'checked'}>
+        <span><b>${t[l]}</b> ${f.altitude(at[l])}</span></label>`)}
       </fieldset>
       <div id="weather"></div>
       <div id="measured"></div>
@@ -130,44 +130,62 @@ async function resortPage(id, alive) {
     currentTarget.textContent = isSaved() ? t.savedState : t.save
   }
 
-  let weather = null, around = [], measuring = false
+  // Two answers, in any order: each one is drawn as it comes.
+  let weather = null, around = null
   const draw = () => {
-    const level = levelOf(resort)
-    const now = weather && read(weather.answers[LEVELS.indexOf(level)])
-    drawDepth(around, at[level], now)
-    if (now) paint(part('weather'), forecastBlocks(now, weather))
-  }
-  view.querySelector('.levels').onchange = ({ target }) => { memory.levels[id] = target.value; remember(); draw() }
-
-  const loadWeather = () => weatherOf(resort).then((w) => { weather = w }, () => {
     if (!alive()) return
+    const now = weather && read(weather.answers[LEVELS.indexOf(level)])
+    drawDepth(around && speaksFor(around, at[level]), now, around !== null && weather !== null)
+    if (now && now.days.length) paint(part('weather'), forecastBlocks(now, weather))
+  }
+  view.querySelector('.levels').onchange = ({ target }) => {
+    level = target.value
+    memory.levels[id] = level
+    remember()
+    history.replaceState(null, '', `#/${id}/${level}`)
+    draw()
+  }
+
+  const loadWeather = () => weatherOf(resort).then((w) => { weather = w; draw() }, () => {
+    if (!alive()) return
+    weather = false
+    draw()
     paint(part('weather'), html`<p class="note">${t.failed} <button class="plain" id="retry">${t.retry}</button></p>`)
-    part('retry').onclick = () => { paint(part('weather'), ''); loadWeather().then(() => alive() && draw()) }
+    part('retry').onclick = () => { paint(part('weather'), ''); loadWeather() }
   })
   await Promise.all([
-    measurements().then((m) => { around = nearby(flatten(m), resort); measuring = m.sources.length > 0 }),
+    measurements().then((m) => {
+      around = nearby(flatten(m), resort)
+      draw()
+      if (alive() && m.sources.length) paint(part('measured'), measuredBlock(listed(around)))
+    }),
     loadWeather(),
   ])
-  if (!alive()) return
-  draw()
-  if (measuring) paint(part('measured'), measuredBlock(around))
 }
 
-function drawDepth(around, altitude, now) {
-  const station = speaksFor(around, altitude)
-  const cm = station?.depth ?? now?.depth
+// A measurement if there is one, else the models, else a dash once nothing more can come.
+function drawDepth(station, now, complete) {
+  const cm = station?.depth ?? (complete ? now?.depth : null)
   const ground = document.getElementById('ground')
-  if (cm == null) { paint(document.getElementById('depth'), '–'); return }
+  if (cm == null) {
+    if (complete) {
+      paint(document.getElementById('depth'), '–')
+      paint(document.getElementById('proof'), '')
+      paint(document.getElementById('stake'), '')
+      ground.style.setProperty('--level', 0)
+    }
+    return
+  }
   const value = f.depth(cm)
   paint(document.getElementById('depth'), html`${value}<small>${f.depthUnit}</small>`)
   paint(document.getElementById('proof'), station ? proofOf(station) : t.estimated)
 
   const { top, band, label } = stake(value, units)
+  const height = Math.min(1, value / top)
+  ground.style.setProperty('--level', height)
   ground.style.setProperty('--band', band / top)
   const marks = Array.from({ length: Math.floor(top / label) }, (_, i) => (i + 1) * label)
-  const level = Math.min(1, value / top)
-  ground.style.setProperty('--level', level)
-  paint(document.getElementById('stake'), marks.filter((m) => m / top > level + 0.04).map((m) => html`<i style="--at:${m / top}">${m}</i>`))
+  paint(document.getElementById('stake'), marks.filter((m) => m / top > height + 0.04).map((m) => html`<i style="--at:${m / top}">${m}</i>`))
 }
 
 function proofOf(station) {
@@ -189,7 +207,8 @@ function forecastBlocks({ hour, days }, weather) {
         ? html`<div class="hours" role="img" aria-label="${t.hourly(f.snow(today.snow))}">${today.hours.map((cm, h) => html`
             <i class="${h > hour ? 'later' : ''}" style="--share:${cm / most}"></i>`)}</div>
           <div class="axis" aria-hidden="true">${[0, 6, 12, 18].map((h) => html`<span>${f.hour(h)}</span>`)}</div>`
-        : html`<p class="big">${t.noSnowToday} ${next ? t.nextSnow(f.weekday(next.date), f.snow(next.snow)) : t.noSnowAhead}</p>`}
+        : html`<p class="big">${t.noSnowToday} ${next ? t.nextSnow(f.weekday(next.date), f.snow(next.snow)) : t.noSnowAhead(others.length)}</p>`}
+      ${today.rain >= RAINS && html`<p class="quiet">${t.rainOf(f.rain(today.rain))}</p>`}
     </section>
     <section>
       <h2>${t.days}</h2>
@@ -197,7 +216,7 @@ function forecastBlocks({ hour, days }, weather) {
         <li>
           <span>${capital(f.weekday(day.date))}</span>
           ${skyIcon(day.sky)}
-          ${day.snow >= 0.5 ? html`<b>${f.snow(day.snow)}</b>` : day.rain >= 1 ? html`<span class="quiet">${t.rainOf(f.rain(day.rain))}</span>` : html`<span></span>`}
+          <span>${day.snow >= SNOWS && html`<b>${f.snow(day.snow)}</b>`}${day.rain >= RAINS && html`<small>${t.rainOf(f.rain(day.rain))}</small>`}</span>
           <span class="quiet">${f.degrees(day.min)}</span><span>${f.degrees(day.max)}</span>
         </li>`)}
       </ul>
@@ -259,29 +278,32 @@ async function listPage(alive) {
   const { sources } = await measurements()
   const all = flatten({ sources })
   if (!alive()) return
-  const depth = (cm) => html`<b>${f.depth(cm)}\u00A0${f.depthUnit}</b>`
+  const depth = (cm, proof) => html`<span class="end"><b>${f.depth(cm)}\u00A0${f.depthUnit}</b>${proof && html`<small>${proof}</small>`}</span>`
 
   if (memory.saved.length) {
-    const rows = memory.saved.map((r) => ({ r, altitude: altitudes(r)[levelOf(r)], next: undefined, cm: undefined }))
+    const rows = memory.saved.map((r) => ({ r, station: speaksFor(nearby(all, r), altitudes(r)[levelOf(r)]) }))
+    const coming = ({ next, days }) => (next ? `${next.isToday ? t.today : capital(f.weekday(next.date))}, ${f.snow(next.snow)}`
+      : days ? t.noSnowAheadShort(days) : '\u00A0')
+    const right = ({ station, cm }) => (station ? depth(station.depth, t.measuredShort(f.day(station.at)))
+      : cm != null && depth(cm, t.estimatedShort))
     const drawMine = () => alive() && paint(document.getElementById('mine'), html`<h2>${t.saved}</h2>
-      <ul class="resorts">${rows.map(({ r, cm, next }) => html`<li><a href="#/${r.id}"><span>${r.name}<small>${next
-        ? `${next.isToday ? t.today : capital(f.weekday(next.date))}, ${f.snow(next.snow)}` : next === null ? t.noSnowAheadShort : '\u00A0'}</small></span>${cm != null && depth(cm)}</a></li>`)}</ul>`)
-    for (const row of rows) row.cm = speaksFor(nearby(all, row.r), row.altitude)?.depth
+      ${rows.some((row) => row.old) && html`<p class="quiet">${t.offlineList}</p>`}
+      <ul class="resorts">${rows.map((row) => html`<li><a href="#/${row.r.id}"><span>${row.r.name}<small>${coming(row)}</small></span>${right(row)}</a></li>`)}</ul>`)
     drawMine()
-    await Promise.all(rows.map(async (row) => {
-      const weather = await weatherOf(row.r).catch(() => null)
-      if (!weather) return
+    for (const row of rows) weatherOf(row.r).then((weather) => {
       const now = read(weather.answers[LEVELS.indexOf(levelOf(row.r))])
-      row.cm ??= now.depth
-      row.next = now.days[0]?.snow >= 1 ? { ...now.days[0], isToday: true } : nextSnow(now.days)
-    }))
-    drawMine()
+      const [today] = now.days
+      Object.assign(row, { old: weather.old, cm: now.depth, days: now.days.length - 1,
+        next: today?.snow >= SNOWS ? { ...today, isToday: true } : nextSnow(now.days) })
+      drawMine()
+    }, () => {})
   }
 
-  const record = deepest(await loadResorts(), all)
+  const resorts = await loadResorts().catch(() => []) // the saved ones above do not need the list
+  const record = deepest(resorts, all)
   if (alive() && record.length) paint(document.getElementById('record'), html`<h2>${t.deepest}</h2>
     <p class="quiet">${t.among(f.count(all.length), f.list(sources.map((s) => f.country(s.country))))}</p>
-    <ul class="resorts">${record.map(({ resort, station }) => html`<li><a href="#/${resort.id}"><span>${resort.name}<small>${f.altitude(station.elevation)}, ${f.day(station.at)}</small></span>${depth(station.depth)}</a></li>`)}</ul>`)
+    <ul class="resorts">${record.map(({ resort, station, level }) => html`<li><a href="#/${resort.id}/${level}"><span>${resort.name}<small>${station.name}, ${f.altitude(station.elevation)}</small></span>${depth(station.depth, f.day(station.at))}</a></li>`)}</ul>`)
 }
 
 // ---------- The foot of the page: settings and sources
@@ -316,17 +338,18 @@ foot.onclick = ({ target }) => {
   route()
 }
 
-// ---------- Addresses: #/ is the list, #/les-angles-fr a resort
+// ---------- Addresses: #/ is the list, #/les-angles-fr a resort, #/les-angles-fr/top one of its altitudes
 let turn = 0
 async function route(moved) {
   const mine = ++turn
   shownAt = Date.now()
   const alive = () => mine === turn
-  const id = decodeURIComponent(location.hash.slice(2))
+  const [id, level] = location.hash.slice(2).split('/')
   footer()
-  try { await (id ? resortPage(id, alive) : listPage(alive)) } catch (error) {
+  try { await (id ? resortPage(id, level, alive) : listPage(alive)) } catch (error) {
     console.error(error)
-    if (alive()) paint(view, html`<div class="column page"><p class="note">${t.failed} <a class="plain" href="">${t.retry}</a></p></div>`)
+    if (alive()) paint(view, html`<div class="column page"><p class="note">${t.failed} <button class="plain" id="again">${t.retry}</button></p></div>`)
+    if (alive()) document.getElementById('again').onclick = () => route()
   }
   if (moved && alive()) { scrollTo(0, 0); view.querySelector('h1')?.focus({ preventScroll: true }) }
 }
@@ -343,4 +366,10 @@ document.addEventListener('visibilitychange', () => {
 if (!location.hash && memory.saved.length === 1 && matchMedia('(display-mode: standalone)').matches) location.replace(`#/${memory.saved[0].id}`)
 else route()
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js')
+// The offline copy. A new version waits until the app is left, so that a page never mixes two.
+navigator.serviceWorker?.register('sw.js').then((registration) => {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) registration.waiting?.postMessage('replace')
+    else registration.update().catch(() => {})
+  })
+}).catch(() => {})
