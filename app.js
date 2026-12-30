@@ -3,7 +3,7 @@ import { makeFormat, plain, search, stake } from './lib/format.js'
 import { altitudes, byAddress, deepest, distanceKm, flatten, isFresh, isHill, levelsOf, listed, nearby, speaksFor } from './lib/stations.js'
 import { forecast, nextSnow, RAINS, read, SNOWS } from './lib/weather.js'
 
-const REPOSITORY = 'https://github.com/athaus45/howdeep'
+const REPOSITORY = 'https://github.com/Tadz-Cbl/howdeep'
 const view = document.getElementById('view')
 const foot = document.getElementById('foot')
 
