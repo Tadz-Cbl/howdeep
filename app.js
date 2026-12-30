@@ -345,6 +345,7 @@ async function route(moved) {
   shownAt = Date.now()
   const alive = () => mine === turn
   const [id, level] = location.hash.slice(2).split('/')
+  document.documentElement.classList.toggle('resort', id !== '')
   footer()
   try { await (id ? resortPage(id, level, alive) : listPage(alive)) } catch (error) {
     console.error(error)
