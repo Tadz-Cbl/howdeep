@@ -1,7 +1,7 @@
 // Offline copy. The files of the app come as one block, always of the same version: `npm run site`
 // writes the version below. The measurements come from the network first.
 const VERSION = 'dev'
-const APP = ['./', 'app.css', 'app.js', 'lib/format.js', 'lib/stations.js', 'lib/weather.js',
+const APP = ['./', 'app.css', 'app.js', 'lib/format.js', 'lib/latin.js', 'lib/stations.js', 'lib/weather.js',
   'i18n/index.js', 'i18n/en.js', 'i18n/fr.js', 'data/resorts.json', 'manifest.webmanifest', 'icons/icon.svg']
 const FRESH = 'data/measurements.json'
 const DATA = 'howdeep-data'

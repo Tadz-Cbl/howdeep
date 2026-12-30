@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { makeFormat, search, stake } from '../lib/format.js'
 import { deepest, distanceKm, flatten, levelsOf, listed, nearby, speaksFor } from '../lib/stations.js'
+import { fold, latin } from '../lib/latin.js'
 import { toResorts } from '../lib/resorts-from-openskimap.mjs'
 import { address, nextSnow, read, sky } from '../lib/weather.js'
 
@@ -167,11 +168,38 @@ test('Europe lists the smallest hill, the rest of the world the resorts people t
   assert.equal(hill({}, ['RU'], 40), 1, 'west of the Urals')
   assert.equal(hill({}, ['RU'], 90), 0)
   assert.equal(hill({ status: 'abandoned' }), 0)
-  assert.equal(hill({ name: null }), 0)
+  assert.equal(hill({ name: null }), 0, 'no name, and no village to take one from')
+  assert.equal(hill({}, ['NL']), 0, 'every slope there is indoors')
   assert.equal(hill({ statistics: { minElevation: 300, maxElevation: 340 } }), 0, 'neither lift nor run on the map')
 })
 
 test('a small hill has one altitude', () => {
   assert.deepEqual(levelsOf({ base: 300, top: 340 }), ['middle'])
   assert.deepEqual(levelsOf(resort), ['base', 'middle', 'top'])
+})
+
+test('a slope with no name takes the nearest village, unless it is a part of a named resort', () => {
+  const slope = (name, lat, lifts = 1) => ({
+    geometry: { type: 'Point', coordinates: [13, lat] },
+    properties: {
+      name, status: 'operating', activities: ['downhill'], sources: [],
+      places: [{ iso3166_1Alpha2: 'DE', localized: { en: { region: 'Bavaria', locality: null } } }],
+      statistics: { minElevation: 500, maxElevation: 700, lifts: { byType: { a: { count: lifts } } } },
+    },
+  })
+  const villages = [{ name: 'Grattersdorf', lat: 48.81, lon: 13.02 }, { name: 'Far away', lat: 50, lon: 13 }]
+  const ids = (...slopes) => toResorts(slopes, {}, villages).map((r) => r[0])
+  assert.deepEqual(ids(slope(null, 48.82)), ['grattersdorf-de'])
+  assert.deepEqual(ids(slope(null, 48.82), slope('Geisskopf', 48.83)), ['geisskopf-de'])
+  assert.deepEqual(ids(slope(null, 45)), [], 'no village around')
+  assert.equal(toResorts([slope('Geisskopf', 48.83)], {}, villages)[0][9], 'Grattersdorf', 'found by its village too')
+})
+
+test('names in other alphabets are spelled in Latin letters', () => {
+  assert.equal(latin('Буковель', 'UA'), 'Bukovel')
+  assert.equal(latin('Попова шапка', 'MK'), 'Popova šapka')
+  assert.equal(latin('Καϊμακτσαλάν'), 'Kaimaktsalan')
+  assert.equal(fold('Białka Røldal Sarıkamış'), 'bialka roldal sarikamis')
+  assert.equal(search(list, 'Попова шапка')[0].country, 'MK')
+  assert.equal(search(list, 'bialka')[0].country, 'PL')
 })
