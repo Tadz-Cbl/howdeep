@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { makeFormat, search, stake } from '../lib/format.js'
-import { deepest, distanceKm, flatten, listed, nearby, speaksFor } from '../lib/stations.js'
+import { deepest, distanceKm, flatten, levelsOf, listed, nearby, speaksFor } from '../lib/stations.js'
 import { toResorts } from '../lib/resorts-from-openskimap.mjs'
 import { address, nextSnow, read, sky } from '../lib/weather.js'
 
@@ -119,7 +119,7 @@ test('the resorts: unique ids, sound positions and altitudes', () => {
   assert.equal(new Set(list.map((r) => r.id)).size, list.length)
   for (const r of list) {
     assert.match(r.id, /^[a-z0-9-]+$/)
-    assert.ok(r.name && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180 && r.top - r.base >= 99 && r.top < 6000, r.id)
+    assert.ok(r.name && Math.abs(r.lat) <= 90 && Math.abs(r.lon) <= 180 && r.top >= r.base && r.base > -100 && r.top < 6000, r.id)
   }
 })
 
@@ -138,14 +138,39 @@ test('a resort is found by its village and by the other spellings', () => {
 })
 
 test('on a border, the country is the one of most villages, or the corrected one', () => {
-  const feature = (name, codes) => ({
+  const feature = (name, codes, id = 'way/12') => ({
     geometry: { type: 'Point', coordinates: [6, 46] },
     properties: {
-      id: name, name, status: 'operating', activities: ['downhill'], sources: [{ type: 'openstreetmap' }],
+      id: name, name, status: 'operating', activities: ['downhill'], sources: [{ type: 'skimap.org', id: '9' }, { type: 'openstreetmap', id }],
       places: codes.map((c) => ({ iso3166_1Alpha2: c, localized: { en: { region: `region ${c}`, locality: null } } })),
       statistics: { minElevation: 1000, maxElevation: 2000, lifts: { byType: { a: { count: 3 } } }, runs: { byActivity: { downhill: { byDifficulty: { easy: { count: 3 } } } } } },
     },
   })
   const rows = toResorts([feature('Avoriaz', ['CH', 'FR', 'FR']), feature('Torgon', ['FR', 'CH'])], { countries: { torgon: 'CH' } })
   assert.deepEqual(rows.map((r) => [r[0], r[3], r[4]]), [['avoriaz-fr', 'FR', 'region FR'], ['torgon-ch', 'CH', 'region CH']])
+  const twins = toResorts([feature('Les Rousses', ['FR'], 'way/12'), feature('Les Rousses', ['FR'], 'relation/7')])
+  assert.deepEqual(twins.map((r) => r[0]), ['les-rousses-fr-r7', 'les-rousses-fr-w12'], 'two of a name keep their own number')
+})
+
+test('Europe lists the smallest hill, the rest of the world the resorts people travel to', () => {
+  const hill = (over = {}, codes = ['PL'], lon = 20) => toResorts([{
+    geometry: { type: 'Point', coordinates: [lon, 50] },
+    properties: {
+      name: 'Hill', status: 'operating', activities: ['downhill'], sources: [{ type: 'skimap.org', id: '9' }],
+      places: codes.map((c) => ({ iso3166_1Alpha2: c, localized: { en: { region: 'x', locality: null } } })),
+      statistics: { minElevation: 300, maxElevation: 340, lifts: { byType: { a: { count: 1 } } } }, ...over,
+    },
+  }]).length
+  assert.equal(hill(), 1, 'one lift is enough')
+  assert.equal(hill({}, ['US']), 0)
+  assert.equal(hill({}, ['RU'], 40), 1, 'west of the Urals')
+  assert.equal(hill({}, ['RU'], 90), 0)
+  assert.equal(hill({ status: 'abandoned' }), 0)
+  assert.equal(hill({ name: null }), 0)
+  assert.equal(hill({ statistics: { minElevation: 300, maxElevation: 340 } }), 0, 'neither lift nor run on the map')
+})
+
+test('a small hill has one altitude', () => {
+  assert.deepEqual(levelsOf({ base: 300, top: 340 }), ['middle'])
+  assert.deepEqual(levelsOf(resort), ['base', 'middle', 'top'])
 })

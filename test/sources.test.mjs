@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import sources from '../sources/index.mjs'
 import { parse as france } from '../sources/france.mjs'
 import { parse as switzerland } from '../sources/switzerland.mjs'
-import { clean } from '../lib/clean-measurements.mjs'
+import { clean, withoutRepeats } from '../lib/clean-measurements.mjs'
 
 test('every source says what it is and under which licence', () => {
   assert.equal(new Set(sources.map((s) => s.id)).size, sources.length)
@@ -51,4 +51,13 @@ test('impossible values are refused, with the reason', () => {
     { ...ok, elevation: undefined }, { ...ok, at: '2026-12-10' }, { ...ok, at: '2027-02-01' }, { ...ok, at: 'soon' }], now)
   assert.deepEqual(good.map((s) => s.depth), [50, 0])
   assert.equal(refused.length, 7)
+})
+
+test('a wide network only adds what the national ones do not have', () => {
+  const s = (name, lat, elevation) => ({ name, lat, lon: 10, elevation })
+  const results = withoutRepeats([
+    { id: 'national', stations: [s('A', 47, 1500)] },
+    { id: 'wide', stations: [s('A again', 47.01, 1510), s('higher', 47.01, 1700), s('elsewhere', 47.2, 1500)] },
+  ], new Set(['wide']))
+  assert.deepEqual(results.map((r) => r.stations.map((x) => x.name)), [['A'], ['higher', 'elsewhere']])
 })

@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { gunzip as unzip } from 'node:zlib'
 import sources from '../sources/index.mjs'
-import { clean } from '../lib/clean-measurements.mjs'
+import { clean, withoutRepeats } from '../lib/clean-measurements.mjs'
 
 const PUBLISHED = process.env.PUBLISHED_MEASUREMENTS // address of the file already online
 
@@ -31,7 +31,7 @@ const tools = {
 const previous = PUBLISHED ? await tools.json(PUBLISHED).catch(() => null) : null
 let failed = 0
 
-const results = await Promise.all(sources.map(async (source) => {
+const read = await Promise.all(sources.map(async (source) => {
   const { id, country, name, url, license } = source
   try {
     const { good, refused } = clean(await source.read(tools))
@@ -46,6 +46,10 @@ const results = await Promise.all(sources.map(async (source) => {
     return old ?? { id, country, name, url, license, stations: [] }
   }
 }))
+
+const results = withoutRepeats(read, new Set(sources.filter((s) => s.fallback).map((s) => s.id)))
+const all = results.flatMap((r) => r.stations)
+console.log(`${all.length} stations in all`)
 
 await writeFile(
   new URL('../data/measurements.json', import.meta.url),
