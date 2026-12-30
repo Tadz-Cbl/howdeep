@@ -1,5 +1,5 @@
 import { languages } from './i18n/index.js'
-import { makeFormat, search, stake } from './lib/format.js'
+import { makeFormat, plain, search, stake } from './lib/format.js'
 import { deepest, distanceKm, flatten, nearby, speaksFor } from './lib/stations.js'
 import { forecast, nextSnow, read } from './lib/weather.js'
 
@@ -231,8 +231,10 @@ async function listPage(alive) {
     </div>`)
   const query = document.getElementById('query')
   const found = document.getElementById('found')
-  const line = (r, right) => html`<li><a href="#/${r.id}"><span>${r.name}<small>${[r.towns.split(', ')[0], r.region, f.country(r.country)].filter(Boolean).join(', ')}</small></span>${right}</a></li>`
-  const heights = (r) => html`<span class="quiet">${f.altitude(r.base)} – ${f.altitude(r.top)}</span>`
+  // The village is shown when it is what the person typed: "Davos" under Parsenn.
+  const village = (r) => { const typed = plain(query.value); return typed && r.towns.split(', ').find((town) => plain(town).startsWith(typed)) }
+  const line = (r, right) => html`<li><a href="#/${r.id}"><span>${r.name}<small>${[village(r), r.region, f.country(r.country)].filter(Boolean).join(', ')}</small></span>${right}</a></li>`
+  const heights = (r) => html`<span class="quiet">${f.range(r.base, r.top)}</span>`
 
   query.oninput = async () => {
     const resorts = await loadResorts()
