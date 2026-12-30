@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { parseBulletins, parseCatalogue, parseRegister, parseTable } from '../sources/europe.mjs'
+import { choose, countryOf, parseBulletins, parseCatalogue, parseList, parseMessages, parseTable } from '../sources/europe.mjs'
 
 // Real reports of 30 December 2026, 6 h UTC.
 const SLOVAKIA = `0000161600
@@ -59,19 +59,73 @@ test('Europe: the latest value of a table, dashes are not zeros', () => {
   assert.equal(parseTable('surface observations;Parameter description;present_weather\n1;Unit;CODE_TABLE\nDatum;Uhrzeit (UTC);x\n30.12.26;14:00;4'), null)
 })
 
-test('Europe: positions from the register of WMO, and from the catalogue of DWD in minutes of arc', () => {
-  const station = (territory, number) => ({ name: 'LOMNICKÝ ŠTÍT', territory, latitude: 49.195278, longitude: 20.213056, elevation: 2635, wigosStationIdentifiers: [{ wigosStationIdentifier: `0-20000-0-${number}`, primary: true }] })
-  const register = parseRegister({ stationSearchResults: [station('Slovakia', '11930'), station('Greenland', '04220')] })
-  assert.deepEqual([...register], [['11930', { name: 'Lomnický Štít', lat: 49.195278, lon: 20.213056, elevation: 2635, country: 'SK' }]])
+// Real lines of NOAA's list and of DWD's catalogue.
+const LIST = `GHCN_ID,LATITUDE,LONGITUDE,ELEVATION,STATE,NAME,GSN,(US)HCN_(US)CRN,WMO_ID,ICAO,ISO_CODE
+ACL000BARA9,17.591,-61.821,5.0,TX,BARBUDA,,,,,AG
+BUM00015600,42.8333,23.6667,1692.0,,MOURGASH,,,15600,,BG
+LOM00011916,48.9833,19.6,2007.0,,CHOPOK,,,11916,,SK
+PLM00012650,49.2333,19.9833,1989.0,,KASPROWY WIERCH,,,12650,,PL
+RIM00013378,43.2833,20.8,1713.0,,KOPAONIK,,,13378,,XX
+`
+test('Europe: the country is that of the closest station of the list', () => {
+  const list = parseList(LIST)
+  assert.deepEqual(list.map((s) => [s.id, s.country]), [['15600', 'BG'], ['11916', 'SK'], ['12650', 'PL'], ['13378', 'RS']])
+  // Strbske Pleso is closer to Kasprowy Wierch, in Poland, than to Chopok, but its number is of block 11.
+  const strbskePleso = { lat: 49.1178, lon: 20.0624 }
+  assert.equal(countryOf('12933', strbskePleso, list), 'PL')
+  assert.equal(countryOf('11933', strbskePleso, [...list, { id: '11938', country: 'SK', lat: 49.0, lon: 20.2 }]), 'SK')
+  assert.equal(countryOf('01238', { lat: 62.1, lon: 9.3 }, list), null) // nobody near: not known, not read
+})
 
+test('Europe: the catalogue of DWD is in degrees and minutes', () => {
   const catalogue = parseCatalogue(`ID    ICAO NAME                 LAT    LON     ELEV
 ----- ---- -------------------- -----  ------- -----
 01001 ENJA JAN MAYEN             70.56   -8.40    10
  Z914 ---- ZUGSPITZPLATT         47.24   10.59  2420
- Z917 ---- OSTERFELDER           47.26   11.04  1800
 `)
-  assert.deepEqual([...catalogue.keys()], ['Z914', 'Z917'])
+  assert.deepEqual([...catalogue.keys()], ['01001', 'Z914'])
   const { lat, lon, ...rest } = catalogue.get('Z914')
-  assert.deepEqual(rest, { name: 'Zugspitzplatt', elevation: 2420, country: 'DE' })
+  assert.deepEqual(rest, { name: 'ZUGSPITZPLATT', elevation: 2420 })
   assert.ok(Math.abs(lat - 47.4) < 1e-9 && Math.abs(lon - (10 + 59 / 60)) < 1e-9)
+  assert.ok(Math.abs(catalogue.get('01001').lon + 8 + 40 / 60) < 1e-9)
+})
+
+// A real message: Fokstugu, Norway, 16 cm. Its depth is at bits that this finds and changes.
+const FOKSTUGU = Buffer.from(
+  'QlVGUgAAuQQAABYAAFgAAAEAAAIAHwAH6gweBgAAAAANAAABgMdPBBkLKgAAigACdyMnpamqKqOqkBAQEBAQEBAQEBAQL9WPGAdA2hJBp9g1ohrWRJU2U9z/' +
+  '//////gGQz07MSR///OEADIAA///LHQI0jBYAAPzgAS//8AJ/oQv///////AGR/QABf/AAQDIf0gAaL9/SABmwQPogT+x9Ad++J/wLmmP+B9//////+AGmAL' +
+  'QDc3Nzc=', 'base64')
+const withDepth = (raw) => {
+  const bits = [...FOKSTUGU].map((byte) => byte.toString(2).padStart(8, '0')).join('')
+  const found = [...bits.matchAll(/(?=0000000000010010)/g)].map(({ index }) => {
+    const changed = bits.slice(0, index) + raw.toString(2).padStart(16, '0') + bits.slice(index + 16)
+    return parseMessages(Buffer.from(changed.match(/.{8}/g).map((byte) => parseInt(byte, 2))))
+  })
+  return found
+}
+test('Europe: the depth in BUFR, with its two codes', () => {
+  const [{ place, ...report }] = parseMessages(FOKSTUGU)
+  assert.deepEqual(report, { id: '01238', depth: 16, at: '2026-12-30T06:00:00Z', sender: '88 01' })
+  assert.deepEqual([place.name, place.lat.toFixed(4), place.lon.toFixed(4), place.elevation], ['FOKSTUGU', '62.1133', '9.2862', 973])
+  assert.ok(withDepth(1).some((r) => r[0]?.depth === 0 && r[0].id === '01238')) // -0.01 m: a trace
+  assert.ok(withDepth(0).some((r) => r[0]?.depth === null && r[0].id === '01238')) // -0.02 m: patches
+  assert.ok(withDepth(65535).some((r) => r[0]?.depth === null && r[0].id === '01238')) // missing
+})
+
+test('Europe: the text wins over BUFR, and a sender that confuses the units is not believed', () => {
+  const at = (hour) => `2026-12-30T${hour}:00:00Z`
+  const rome = (id, depth, hour = '06') => ({ id, depth, at: at(hour), sender: '80 16' })
+  const other = (id, depth, hour = '06') => ({ id, depth, at: at(hour), sender: '89 14' })
+  // Real values: 79.89 and 66.16 cm written as metres, then 0.41 cm, which passes for 41 cm.
+  const italy = [rome('16021', 7989), rome('16052', 6616), rome('16168', 41), rome('16022', 24)]
+  const depths = (text, binary) => Object.fromEntries([...choose(text, binary)].map(([id, r]) => [id, r.depth]))
+  assert.deepEqual(depths([], italy), {})
+  assert.deepEqual(depths([{ id: '16021', depth: 80, at: at('06') }, { id: '16168', depth: 0, at: at('00') }], italy), { 16021: 80, 16168: 0 })
+  // Rome also sends for Albania, rightly.
+  assert.deepEqual(depths([], [...italy, { id: '13610', depth: 3, at: at('06'), sender: '80 13' }]), { 13610: 3 })
+  // One station out of order does not discredit its neighbours. A jump of over a metre in the day is refused.
+  assert.deepEqual(depths([], [other('14001', 900), other('14002', 30), other('14003', 20, '00'), other('14003', 150), other('14004', 5, '00'), other('14004', 7)]),
+    { 14002: 30, 14004: 7 })
+  // A correction comes after, at the same hour.
+  assert.deepEqual(depths([], [other('14002', 30), other('14002', 33)]), { 14002: 33 })
 })
