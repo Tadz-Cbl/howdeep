@@ -1,6 +1,6 @@
 import { languages } from './i18n/index.js'
 import { makeFormat, plain, search, stake } from './lib/format.js'
-import { altitudes, deepest, distanceKm, flatten, levelsOf, listed, nearby, speaksFor } from './lib/stations.js'
+import { altitudes, byAddress, deepest, distanceKm, flatten, isFresh, isHill, levelsOf, listed, nearby, speaksFor } from './lib/stations.js'
 import { forecast, nextSnow, RAINS, read, SNOWS } from './lib/weather.js'
 
 const REPOSITORY = 'https://github.com/athaus45/howdeep'
@@ -89,12 +89,13 @@ async function weatherOf(resort) {
 
 // ---------- One resort
 async function resortPage(id, level, alive) {
-  const resort = memory.saved.find((r) => r.id === id) ?? (await loadResorts()).find((r) => r.id === id)
+  const resort = memory.saved.find((r) => r.id === id) ?? byAddress(await loadResorts(), id)
   if (!alive()) return
   if (!resort) {
     paint(view, html`<div class="column page"><h1 tabindex="-1">${t.unknownResort}</h1><p><a class="plain" href="#/">${t.back}</a></p></div>`)
     return
   }
+  id = resort.id // an old address may have led here
   document.title = `${resort.name}, ${t.onTheGround.toLowerCase()}`
   const at = altitudes(resort)
   level = levelOf(resort, level)
@@ -107,8 +108,8 @@ async function resortPage(id, level, alive) {
           <a class="plain" href="#/">${t.back}</a>
           <button class="plain" id="save" aria-pressed="${isSaved()}">${isSaved() ? t.savedState : t.save}</button>
         </nav>
-        <h1 tabindex="-1" class="${resort.name.length > 26 ? 'long' : ''}">${resort.name}</h1>
-        <p class="quiet place">${[resort.region, f.country(resort.country)].filter(Boolean).join(', ')}</p>
+        <h1 tabindex="-1" class="${resort.name.length > 52 ? 'long longest' : resort.name.length > 26 ? 'long' : ''}">${resort.name}</h1>
+        <p class="quiet place">${[resort.region, f.country(resort.country)].filter(Boolean).join(', ')}${isHill(resort) && `, ${f.altitude(at.middle)}`}</p>
         <p class="label">${t.onTheGround}</p>
         <p class="depth" id="depth" aria-live="polite"><span class="wait"></span></p>
         <p class="proof" id="proof"></p>
@@ -137,7 +138,7 @@ async function resortPage(id, level, alive) {
   const draw = () => {
     if (!alive()) return
     const now = weather && forecastAt(weather, resort, level)
-    drawDepth(around && speaksFor(around, at[level]), now, around !== null && weather !== null)
+    drawDepth(around && speaksFor(around, resort, level), now, around !== null && weather !== null)
     if (now && now.days.length) paint(part('weather'), forecastBlocks(now, weather))
   }
   view.querySelector('.levels')?.addEventListener('change', ({ target }) => {
@@ -192,8 +193,8 @@ function drawDepth(station, now, complete) {
 
 function proofOf(station) {
   const today = new Date().toISOString().slice(0, 10) === station.at.slice(0, 10)
-  const altitude = f.altitude(station.elevation)
-  return today ? t.measuredToday(station.name, altitude) : t.measuredAt(station.name, altitude, f.day(station.at))
+  const altitude = f.altitude(station.elevation), away = station.km < 1 ? '' : f.distance(station.km)
+  return today ? t.measuredToday(station.name, altitude, away) : t.measuredAt(station.name, altitude, away, f.day(station.at))
 }
 
 function forecastBlocks({ hour, days }, weather) {
@@ -278,12 +279,12 @@ async function listPage(alive) {
   }
 
   const { sources } = await measurements()
-  const all = flatten({ sources })
+  const all = flatten({ sources }).filter((s) => isFresh(s))
   if (!alive()) return
   const depth = (cm, proof) => html`<span class="end"><b>${f.depth(cm)}\u00A0${f.depthUnit}</b>${proof && html`<small>${proof}</small>`}</span>`
 
   if (memory.saved.length) {
-    const rows = memory.saved.map((r) => ({ r, station: speaksFor(nearby(all, r), altitudes(r)[levelOf(r)]) }))
+    const rows = memory.saved.map((r) => ({ r, station: speaksFor(nearby(all, r), r, levelOf(r)) }))
     const coming = ({ next, days }) => (next ? `${next.isToday ? t.today : capital(f.weekday(next.date))}, ${f.snow(next.snow)}`
       : days ? t.noSnowAheadShort(days) : '\u00A0')
     const right = ({ station, cm }) => (station ? depth(station.depth, t.measuredShort(f.day(station.at)))

@@ -8,7 +8,7 @@ Snow on the ground, today's snowfall hour by hour and the next six days, for 4,2
 
 ## Measured first, estimated otherwise
 
-Most snow apps show either what the resort announces or what a weather model computes. Both can be far off. This one shows what a public station **measured**, with its name, altitude and date, as long as it is close to the resort (15 km), at a similar altitude (400 m) and recent (4 days). Otherwise it shows the weather models and says "Estimated".
+Most snow apps show either what the resort announces or what a weather model computes. Both can be far off. This one shows what a public station **measured**, with its name, altitude and date, as long as it is close to the resort (15 km), at a similar altitude (400 m, or 150 m for a small hill) and recent (4 days). Otherwise it shows the weather models and says "Estimated".
 
 | Where | Measured by | Stations | Delay |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Most snow apps show either what the resort announces or what a weather model com
 | Finland | FMI | 105 | hours |
 | Iceland, Denmark | Veðurstofa Íslands, DMI | 115 | hours to 1 day |
 | Estonia, Latvia, Lithuania | Keskkonnaagentuur, LVĢMC, LHMT | 80 | hours to 1 day |
-| Russia west of the Urals, Turkey, Balkans, Romania, Slovakia, Bavarian Alps | the weather reports that countries send each other, passed on by Deutscher Wetterdienst, and DHMZ in Croatia | 400, most of them in Russia | hours |
+| Russia west of the Urals, Turkey, Balkans, Romania, Slovakia, Bavarian Alps | the weather reports that countries send each other, passed on by Deutscher Wetterdienst | 400, most of them in Russia | hours |
 | Everywhere else | nobody yet | [some networks are waiting for someone](sources/README.md#networks-waiting-for-someone) | |
 
 A gauge that stays near zero while everything around it is deep in snow is left out: it stands on a windswept ridge, or it is broken.
@@ -65,4 +65,4 @@ A depth says nothing about the stability of the snow. Read the official avalanch
 - Code: [MIT](LICENSE).
 - `data/resorts.json`, `data/corrections.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), from [OpenSkiData](https://openskidata.org/) and OpenSkiMap.org, © OpenStreetMap contributors, [Skimap.org](https://skimap.org/), [Who's On First](https://whosonfirst.org/), © [Mapterhorn](https://mapterhorn.com/). Village names from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
 - Forecast: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Its free service is for non-commercial use: a commercial copy of this site needs their paid plan.
-- Measurements: each network keeps its own licence, named in its file in [`sources/`](sources/) and in `measurements.json`. Most are CC BY 4.0 or CC0. Lithuania's is CC BY-SA 4.0, Météo-France's is Licence Ouverte 2.0. Altitudes or positions missing from a network come from [Kartverket](https://www.kartverket.no/en/api-and-data/terms-of-use) (CC BY 4.0), the region Friuli Venezia Giulia (IODL 2.0) and [WMO OSCAR](https://oscar.wmo.int/surface/).
+- Measurements: each network keeps its own licence, named in its file in [`sources/`](sources/) and in `measurements.json`. Most are CC BY 4.0 or CC0. Lithuania's is CC BY-SA 4.0, Météo-France's is Licence Ouverte 2.0. Altitudes or positions missing from a network come from [Kartverket](https://www.kartverket.no/en/api-and-data/terms-of-use) (CC BY 4.0), the region Friuli Venezia Giulia (IODL 2.0), the Copernicus terrain model through Open-Meteo, and [NOAA's station list](https://www.ncei.noaa.gov/pub/data/noaa/) (public domain).

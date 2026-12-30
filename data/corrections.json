@@ -1,17 +1,20 @@
 {
   "countries": {
+    "ai-preti": "UA",
     "balderschwang-hochschelpen-riedberger-horn": "DE",
     "claviere": "IT",
     "hochficht-bohmerwald": "AT",
     "hochlitten-riefensberg": "AT",
     "kaunertaler-gletscher": "AT",
     "les-rousses": "FR",
+    "macesnovc-ratece": "SI",
     "nassfeld": "AT",
     "riksgransen": "SE",
     "skigebiet-fellhorn-kanzelwand": "DE",
     "skigebiet-ifen": "AT",
     "soszow": "PL",
     "torgon": "CH",
+    "zadni-telnice": "CZ",
     "zinkenlifte-durrnberg-hallein": "AT"
   },
   "alsoKnownAs": {
@@ -41,6 +44,9 @@
     "tehvandi-snowpark-ee": "Munakas",
     "vartop-piatra-graitoare-ro": "Arieșeni"
   },
+  "nameless": {
+    "56.87 25.96": "Gaiziņkalns"
+  },
   "artificial": [
     "alford-snow-sports-centre-gb",
     "alpincenter-bottrop-de",
@@ -62,6 +68,7 @@
     "knockhatch-ski-snowboard-centre-gb",
     "llandudno-ski-and-snowboard-centre-gb",
     "loch-insh-watersports-skiing-centre-gb",
+    "malta-ski-pl",
     "mendip-snowsport-centre-gb",
     "midland-ski-club-ackers-adventure-gb",
     "midlothian-snowsports-centre-hillend-dry-slope-gb",
@@ -69,10 +76,13 @@
     "newmilns-snow-sports-complex-gb",
     "noeux-les-mines-loisinord-fr",
     "north-staffs-ski-club-kidsgrove-gb",
+    "park-szczesliwice-pl",
     "pembrey-ski-centre-gb",
     "plymouth-ski-and-snowboard-center-gb",
     "pontypool-ski-centre-gb",
     "ski-club-of-ireland-ie",
+    "ski-snow-arena-druskininkai-lt",
+    "sno-oslo-no",
     "snow-valley-peer-ski-snowboardcentre-be",
     "snow-world-bispingen-de",
     "snowdome-gb",
