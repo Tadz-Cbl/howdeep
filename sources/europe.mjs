@@ -76,7 +76,7 @@ export function parseBulletins(text, sent) {
       const section = groups.indexOf('333')
       if (!/^\d{5}$/.test(groups[0]) || section < 0 || section !== groups.lastIndexOf('333')) continue
       const depth = snowDepth(groups.slice(section + 1))
-      if (depth != null) found.push({ id: groups[0], depth, at: new Date(time).toISOString() })
+      if (depth != null) found.push({ id: groups[0], depth, at: new Date(time).toISOString().replace('.000', '') })
     }
   }
   return found

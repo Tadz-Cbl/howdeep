@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 import { gunzip as unzip } from 'node:zlib'
 import sources from '../sources/index.mjs'
-import { clean, together } from '../lib/clean-measurements.mjs'
+import { clean, together, withLastKnown } from '../lib/clean-measurements.mjs'
 
 const PUBLISHED = process.env.PUBLISHED_MEASUREMENTS // address of the file already online
 
@@ -52,15 +52,15 @@ const chosen = sources.filter((s) => !asked.length || asked.includes(s.id))
 const read = await Promise.all(chosen.map(async (source) => {
   const { id, country, name, url, license } = source
   const start = Date.now()
+  const old = previous?.sources.find((s) => s.id === id)
   try {
     const { good, refused } = clean(await Promise.race([source.read(tools), late()]))
     if (!good.length) throw new Error('no usable station')
     console.log(`${name}: ${good.length} stations${refused.length ? `, ${refused.length} refused` : ''}, ${((Date.now() - start) / 1000).toFixed(1)} s`)
     for (const line of refused.slice(0, 5)) console.log(`  ${line}`)
-    return { id, country, name, url, license, stations: good }
+    return { id, country, name, url, license, stations: withLastKnown(good, old?.stations) }
   } catch (error) {
     failed++
-    const old = previous?.sources.find((s) => s.id === id)
     console.error(`${name}: FAILED, ${error.message}${old ? ', last published values kept' : ''}`)
     return old ?? { id, country, name, url, license, stations: [] }
   }

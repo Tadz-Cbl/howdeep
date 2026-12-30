@@ -18,12 +18,13 @@ Most snow apps show either what the resort announces or what a weather model com
 | Germany | Deutscher Wetterdienst, above 500 m | 370 | 1 day |
 | Italy | Alto Adige, Trentino, Lombardia, Friuli Venezia Giulia | 150 | hours |
 | Slovenia | ARSO | 65 | minutes |
-| Czechia, Slovakia, Croatia | ČHMÚ, SHMÚ, DHMZ | 100 | hours |
+| Czechia | ČHMÚ | 90 | hours |
 | Norway | MET Norway | 315 | hours |
 | Sweden | SMHI | 310 | hours |
 | Finland | FMI | 105 | hours |
 | Iceland, Denmark | Veðurstofa Íslands, DMI | 115 | hours to 1 day |
 | Estonia, Latvia, Lithuania | Keskkonnaagentuur, LVĢMC, LHMT | 80 | hours to 1 day |
+| Russia west of the Urals, Turkey, Balkans, Romania, Slovakia, Bavarian Alps | the weather reports that countries send each other, passed on by Deutscher Wetterdienst, and DHMZ in Croatia | 400, most of them in Russia | hours |
 | Everywhere else | nobody yet | [some networks are waiting for someone](sources/README.md#networks-waiting-for-someone) | |
 
 A gauge that stays near zero while everything around it is deep in snow is left out: it stands on a windswept ridge, or it is broken.

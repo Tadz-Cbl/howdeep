@@ -43,6 +43,9 @@ The helpers are in `scripts/build-measurements.mjs`: `json`, `text`, `bytes`, `g
 Run `npm run measure -- <id>`: it says how many stations your source gave, how long it took,
 and what was refused.
 
+`fallback: true` marks a wide network: its stations are only used where no other source has one
+within 3 km. `europe.mjs` is the only one: the reports that countries send to each other.
+
 ## Networks waiting for someone
 
 Looked at on 30 December 2026.
@@ -63,7 +66,8 @@ Looked at on 30 December 2026.
 | Andorra | Depths are on a web page only |
 | Piemonte | The open dataset stopped in June 2026 |
 | Veneto, Valle d'Aosta | No open snow data found so far |
-| Poland | IMGW's live API has no snow depth, and the daily files come a month late |
+| Poland, Montenegro, North Macedonia | They send their depths to the other countries in BUFR, a binary format: [DWD passes them on](https://opendata.dwd.de/weather/weather_reports/synoptic/international/). Someone has to write a small reader |
+| Slovakia | [SHMÚ](https://opendata.shmu.sk/) publishes its automatic gauges, but several are plainly wrong (114 cm in a mild plain, 75 cm on a summit where the observer says 124). The observers' reports are used, through DWD |
 | Hungary | Observers' depths are published once a month |
 | Romania | Open stations without snow. The snow layer is computed, not measured |
 | United Kingdom | The Met Office needs a key |
