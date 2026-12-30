@@ -92,6 +92,7 @@ async function resortPage(id, level, alive) {
   const resort = memory.saved.find((r) => r.id === id) ?? byAddress(await loadResorts(), id)
   if (!alive()) return
   if (!resort) {
+    document.title = t.unknownResort
     paint(view, html`<div class="column page"><h1 tabindex="-1">${t.unknownResort}</h1><p><a class="plain" href="#/">${t.back}</a></p></div>`)
     return
   }
