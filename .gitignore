@@ -1,0 +1,4 @@
+node_modules
+_site
+data/measurements.json
+.DS_Store
