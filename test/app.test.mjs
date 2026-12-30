@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { makeFormat, search, stake } from '../lib/format.js'
-import { deepest, distanceKm, flatten, nearby, speaksFor } from '../lib/stations.js'
+import { deepest, distanceKm, flatten, listed, nearby, speaksFor } from '../lib/stations.js'
+import { toResorts } from '../lib/resorts-from-openskimap.mjs'
 import { address, nextSnow, read, sky } from '../lib/weather.js'
 
 const now = Date.parse('2026-12-30T12:00Z')
@@ -25,12 +26,21 @@ test('a station speaks only when close, at a similar altitude and recent', () =>
 test('between two stations, the closest in altitude and distance wins', () => {
   const list = nearby([station({ name: 'low', elevation: 1700 }), station({ name: 'level', elevation: 2050 })], resort, now)
   assert.equal(speaksFor(list, 2000).name, 'level')
-  assert.deepEqual(list.map((s) => s.name), ['level', 'low'], 'listed from the highest')
+  assert.deepEqual(listed(list).map((s) => s.name), ['level', 'low'], 'listed from the highest')
 })
 
-test('deepest: a resort appears once, with a station on its own slopes', () => {
-  const stations = flatten({ sources: [{ id: 'x', stations: [station({ depth: 90, elevation: 2900 }), station({ depth: 50 }), station({ depth: 40 })] }] })
-  assert.deepEqual(deepest([resort], stations, now).map((x) => x.station.depth), [50])
+test('the best station is found even when many others are closer', () => {
+  const others = Array.from({ length: 9 }, (_, i) => station({ name: `low ${i}`, elevation: 1500, lat: 42.57 + i / 1000 }))
+  const list = nearby([...others, station({ name: 'level', elevation: 2000, lat: 42.63 })], resort, now)
+  assert.equal(speaksFor(list, 2000).name, 'level')
+  assert.equal(listed(list).length, 6)
+})
+
+test('deepest: a resort appears once, at the altitude where its page says the same', () => {
+  const stations = flatten({ sources: [{ id: 'x', stations: [station({ name: 'summit', depth: 90, elevation: 2900 }),
+    station({ name: 'far from the three altitudes', depth: 80, elevation: 2200, lat: 42.6 }), station({ name: 'top', depth: 50, elevation: 2380 }),
+    station({ name: 'middle', depth: 40 })] }] })
+  assert.deepEqual(deepest([resort], stations, now).map((x) => [x.station.name, x.level]), [['top', 'top']])
 })
 
 const answer = (date, over = {}) => {
@@ -40,7 +50,7 @@ const answer = (date, over = {}) => {
   return {
     utc_offset_seconds: 3600,
     hourly: { time: hours, snowfall: hours.map(() => 0.1), snow_depth: hours.map((_, i) => i / 100) },
-    daily: { time: days, snowfall_sum: fill(2.4), rain_sum: fill(0), temperature_2m_min: fill(-8), temperature_2m_max: fill(-1), weather_code: fill(73), ...over },
+    daily: { time: days, snowfall_sum: fill(2.1), precipitation_sum: fill(3), temperature_2m_min: fill(-8), temperature_2m_max: fill(-1), weather_code: fill(73), ...over },
   }
 }
 
@@ -59,12 +69,22 @@ test('a copy from two days ago starts today, one from last month is empty', () =
 })
 
 test('the next snow skips today and the traces', () => {
-  const snow = [5, 0.4, 0, 3, 8, 0, 0]
+  const snow = [5, 0.4, 0, 0.6, 8, 0, 0]
   assert.equal(nextSnow(read(answer('2026-12-30', { snowfall_sum: snow }), now).days).date, '2027-01-02')
 })
 
-test('sky: snow and rain before the clouds', () => {
+test('rain is the water that did not fall as snow', () => {
+  const rain = (precipitation, snowfall) => Math.round(read(answer('2026-12-30', {
+    snowfall_sum: Array(7).fill(snowfall), precipitation_sum: Array(7).fill(precipitation) }), now).days[0].rain * 10) / 10
+  assert.equal(rain(3, 2.1), 0, 'all of it is snow')
+  assert.equal(rain(4.2, 0), 4.2, 'showers count')
+  assert.equal(rain(53, 15.4), 31)
+  assert.equal(rain(1, 0.77), 0, 'rounding never gives less than nothing')
+})
+
+test('sky: snow and rain before the clouds, the heaviest first', () => {
   assert.equal(sky({ snow: 3, rain: 4, code: 3 }), 'snow')
+  assert.equal(sky({ snow: 0.6, rain: 12, code: 3 }), 'rain')
   assert.equal(sky({ snow: 0, rain: 4, code: 3 }), 'rain')
   assert.equal(sky({ snow: 0, rain: 0, code: 0 }), 'sun')
   assert.equal(sky({ snow: 0.1, rain: 0, code: 71 }), 'cloud')
@@ -112,7 +132,20 @@ test('search ignores accents and case, best name first', () => {
 
 test('a resort is found by its village and by the other spellings', () => {
   for (const [query, id] of [['davos', 'parsenn-ch'], ['kitzbuhel', 'kitzski-at'], ['flaine', 'le-grand-massif-fr'],
-    ['st lary', 'saint-lary-fr'], ['alpe d huez', 'alpe-d-huez-grand-domaine-fr'], ['luchon', 'superbagneres-fr']]) {
+    ['st lary', 'saint-lary-fr'], ['alpe d huez', 'alpe-d-huez-grand-domaine-fr'], ['les 2 alpes', 'les-deux-alpes-fr'], ['luchon', 'superbagneres-fr']]) {
     assert.ok(search(list, query).slice(0, 3).some((r) => r.id === id), query)
   }
+})
+
+test('on a border, the country is the one of most villages, or the corrected one', () => {
+  const feature = (name, codes) => ({
+    geometry: { type: 'Point', coordinates: [6, 46] },
+    properties: {
+      id: name, name, status: 'operating', activities: ['downhill'], sources: [{ type: 'openstreetmap' }],
+      places: codes.map((c) => ({ iso3166_1Alpha2: c, localized: { en: { region: `region ${c}`, locality: null } } })),
+      statistics: { minElevation: 1000, maxElevation: 2000, lifts: { byType: { a: { count: 3 } } }, runs: { byActivity: { downhill: { byDifficulty: { easy: { count: 3 } } } } } },
+    },
+  })
+  const rows = toResorts([feature('Avoriaz', ['CH', 'FR', 'FR']), feature('Torgon', ['FR', 'CH'])], { countries: { torgon: 'CH' } })
+  assert.deepEqual(rows.map((r) => [r[0], r[3], r[4]]), [['avoriaz-fr', 'FR', 'region FR'], ['torgon-ch', 'CH', 'region CH']])
 })
