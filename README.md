@@ -1,6 +1,6 @@
 # How deep is the snow?
 
-Snow on the ground, today's snowfall hour by hour and the next six days, for 3,700 ski resorts, 2,800 of them in Europe. A web page that installs on a phone like an app. No account, no ads, no tracking, no API key.
+Snow on the ground, today's snowfall hour by hour and the next six days, for 4,200 ski resorts, 3,300 of them in Europe. A web page that installs on a phone like an app. No account, no ads, no tracking, no API key.
 
 **[Open it](https://athaus45.github.io/howdeep/)**, or go straight to a resort: [Val Thorens](https://athaus45.github.io/howdeep/#/val-thorens-fr), [Verbier](https://athaus45.github.io/howdeep/#/4-vallees-verbier-la-tzoumaz-nendaz-veysonnaz-thyon-ch), [Niseko](https://athaus45.github.io/howdeep/#/niseko-united-jp).
 
@@ -50,6 +50,6 @@ A depth says nothing about the stability of the snow. Read the official avalanch
 ## Licences
 
 - Code: [MIT](LICENSE).
-- `data/resorts.json`, `data/corrections.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), from [OpenSkiData](https://openskidata.org/) and OpenSkiMap.org, © OpenStreetMap contributors, [Skimap.org](https://skimap.org/), [Who's On First](https://whosonfirst.org/), © [Mapterhorn](https://mapterhorn.com/).
+- `data/resorts.json`, `data/corrections.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), from [OpenSkiData](https://openskidata.org/) and OpenSkiMap.org, © OpenStreetMap contributors, [Skimap.org](https://skimap.org/), [Who's On First](https://whosonfirst.org/), © [Mapterhorn](https://mapterhorn.com/). Village names from [GeoNames](https://www.geonames.org/) (CC BY 4.0).
 - Forecast: [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Its free service is for non-commercial use: a commercial copy of this site needs their paid plan.
 - Measurements: [Météo-France](https://www.data.gouv.fr/datasets/donnees-climatologiques-de-base-quotidiennes), Licence Ouverte 2.0. [SLF](https://www.slf.ch/en/services-and-products/slf-data-service/), CC BY 4.0.

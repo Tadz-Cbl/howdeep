@@ -324,7 +324,7 @@ async function footer() {
       <span role="group" aria-label="${t.units}">${[['metric', 'cm, °C'], ['imperial', 'in, °F']].map(([key, name]) => html`<button class="plain" data-units="${key}" aria-pressed="${key === units}">${name}</button>`)}</span>
     </p>
     <p>${t.notAvalanche}</p>
-    <p>${t.dataFrom}: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>${sources.map((s) => html`, <a href="${s.url}">${s.name}</a>`)}, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <a href="https://openskidata.org/">OpenSkiData</a>, <a href="https://skimap.org/">Skimap.org</a>, <a href="https://whosonfirst.org/">Who’s On First</a>, <a href="https://mapterhorn.com/">© Mapterhorn</a></p>
+    <p>${t.dataFrom}: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>${sources.map((s) => html`, <a href="${s.url}">${s.name}</a>`)}, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>, <a href="https://openskidata.org/">OpenSkiData</a>, <a href="https://skimap.org/">Skimap.org</a>, <a href="https://whosonfirst.org/">Who’s On First</a>, <a href="https://mapterhorn.com/">© Mapterhorn</a>, <a href="https://www.geonames.org/">GeoNames</a></p>
     <p><a href="${REPOSITORY}">${t.source}</a></p>
   </div>`)
   const install = document.getElementById('install')

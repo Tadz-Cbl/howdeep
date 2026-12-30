@@ -5,7 +5,7 @@ import { cp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 const root = new URL('..', import.meta.url)
 const site = new URL('_site/', root)
 const FILES = ['index.html', 'app.css', 'app.js', 'sw.js', 'manifest.webmanifest', 'i18n', 'icons', 'LICENSE',
-  'lib/format.js', 'lib/stations.js', 'lib/weather.js', 'data/resorts.json', 'data/measurements.json']
+  'lib/format.js', 'lib/latin.js', 'lib/stations.js', 'lib/weather.js', 'data/resorts.json', 'data/measurements.json']
 
 await rm(site, { recursive: true, force: true })
 for (const file of FILES) await cp(new URL(file, root), new URL(file, site), { recursive: true })
